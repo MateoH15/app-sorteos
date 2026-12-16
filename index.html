@@ -8,6 +8,7 @@
     />
     <title>SorteoGram — Sorteos de Instagram</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   </head>
   <body>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -92,7 +93,7 @@
                 <input
                   id="csv-input"
                   type="file"
-                  accept=".csv,text/csv"
+                  accept=".csv,text/csv,.tsv,.txt,.xlsx,.xls"
                   hidden
                 />
                 <div class="upload-icon" aria-hidden="true">
