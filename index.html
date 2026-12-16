@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>SorteoGram — Sorteos de Instagram</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <div class="phone-frame">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2" y="2" width="20" height="20" rx="6"></rect>
+              <circle cx="12" cy="12" r="4.2"></circle>
+              <circle cx="17.5" cy="6.5" r="1"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1>SorteoGram</h1>
+            <p class="subtitle"></p>
+          </div>
+        </div>
+        <button
+          id="btn-reset"
+          class="icon-btn"
+          title="Reiniciar sorteo"
+          hidden
+          aria-label="Reiniciar sorteo"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Secciones de SorteoGram">
+        <button
+          id="tab-config"
+          type="button"
+          class="tab-btn active"
+          role="tab"
+          aria-selected="true"
+        >
+          1. Configuración
+        </button>
+        <button
+          id="tab-draw"
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          disabled
+        >
+          2. Sorteo
+        </button>
+      </nav>
+
+      <main class="app-content tabs-viewport">
+        <div id="tabs-track" class="tabs-track">
+          <!-- Pestaña 1: Subir CSV + Configuración -->
+          <div
+            id="panel-config"
+            class="stack panel-slide"
+            role="tabpanel"
+            aria-labelledby="tab-config"
+          >
+            <section id="step-upload" class="card">
+              <div class="section-label">1. Cargar comentarios</div>
+              <label id="drop-zone" class="drop-zone" for="csv-input">
+                <input
+                  id="csv-input"
+                  type="file"
+                  accept=".csv,text/csv"
+                  hidden
+                />
+                <div class="upload-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                </div>
+                <span class="drop-title">Toca para elegir archivo .CSV</span>
+                <span class="drop-hint"
+                  >Exportado de comentarios de Instagram</span
+                >
+              </label>
+
+              <div class="divider"><span>o prueba ahora</span></div>
+
+              <button
+                id="btn-demo"
+                type="button"
+                class="btn btn-secondary btn-full"
+              >
+                Cargar CSV de ejemplo
+              </button>
+
+              <p id="upload-error" class="error-msg" role="alert" hidden></p>
+            </section>
+
+            <!-- Resumen del archivo cargado y mapeo de columnas -->
+            <section id="step-config" class="stack" hidden>
+              <div class="card file-summary">
+                <div class="file-meta">
+                  <span class="file-badge">CSV</span>
+                  <div class="file-details">
+                    <strong id="file-name">comentarios.csv</strong>
+                    <span id="file-stats">0 comentarios totales</span>
+                  </div>
+                </div>
+                <button id="btn-change-file" type="button" class="text-btn">
+                  Cambiar
+                </button>
+              </div>
+
+              <div class="card">
+                <div class="section-label">2. Columnas detectadas</div>
+                <div class="grid-2">
+                  <label class="field">
+                    <span>Usuario (@)</span>
+                    <select id="col-user"></select>
+                  </label>
+                  <label class="field">
+                    <span>Comentario</span>
+                    <select id="col-comment"></select>
+                  </label>
+                </div>
+                <label class="field mt-12">
+                  <span>Foto de perfil (opcional)</span>
+                  <select id="col-avatar"></select>
+                </label>
+              </div>
+
+              <div class="card">
+                <div class="section-label">3. Reglas del sorteo</div>
+
+                <label class="toggle-row">
+                  <div>
+                    <strong>1 participación por usuario</strong>
+                    <span
+                      >Evita que quien comenta más veces tenga más chances</span
+                    >
+                  </div>
+                  <input id="opt-unique" type="checkbox" checked />
+                </label>
+
+                <div class="grid-2 mt-12">
+                  <label class="field">
+                    <span>Mín. menciones (@)</span>
+                    <select id="opt-mentions">
+                      <option value="0">Sin mínimo</option>
+                      <option value="1">Al menos 1 @</option>
+                      <option value="2">Al menos 2 @</option>
+                      <option value="3">Al menos 3 @</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Ganadores</span>
+                    <select id="opt-winners-count">
+                      <option value="1">1 ganador</option>
+                      <option value="2">2 ganadores</option>
+                      <option value="3">3 ganadores</option>
+                      <option value="5">5 ganadores</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label class="field mt-12">
+                  <span>Palabra o #hashtag requerido (opcional)</span>
+                  <input
+                    id="opt-keyword"
+                    type="text"
+                    placeholder="Ej: #participo"
+                  />
+                </label>
+
+                <label class="field mt-12">
+                  <span>Excluir usuarios (opcional, separados por coma)</span>
+                  <input
+                    id="opt-exclude"
+                    type="text"
+                    placeholder="Ej: @micuenta, @sponsor"
+                  />
+                </label>
+              </div>
+
+              <!-- Contador en vivo y botón de sortear -->
+              <div class="card participants-bar">
+                <div>
+                  <span class="participants-count" id="valid-count">0</span>
+                  <span class="participants-label">participantes válidos</span>
+                </div>
+                <button id="btn-toggle-list" type="button" class="text-btn">
+                  Ver lista
+                </button>
+              </div>
+
+              <div id="participants-drawer" class="card drawer" hidden>
+                <input
+                  id="search-participant"
+                  type="search"
+                  class="search-input"
+                  placeholder="Buscar @usuario o comentario..."
+                />
+                <ul id="participants-list" class="participants-list"></ul>
+              </div>
+
+              <button
+                id="btn-go-draw"
+                type="button"
+                class="btn btn-primary btn-full btn-lg"
+              >
+                Continuar al sorteo
+              </button>
+            </section>
+          </div>
+
+          <!-- Pestaña 2: Pantalla limpia de sorteo y ganador (ideal para grabar) -->
+          <section
+            id="step-result"
+            class="stack stage-screen panel-slide"
+            role="tabpanel"
+            aria-labelledby="tab-draw"
+          >
+            <div id="draw-ready-box" class="card roulette-card">
+              <div class="roulette-badge" id="ready-badge">
+                LISTO PARA SORTEAR
+              </div>
+              <div class="roulette-avatar" aria-hidden="true">🎁</div>
+              <div class="roulette-user" id="ready-title">¡Todo listo!</div>
+              <p class="roulette-comment" id="ready-subtitle">
+                0 participantes válidos
+              </p>
+              <button
+                id="btn-draw"
+                type="button"
+                class="btn btn-primary btn-full btn-lg mt-16"
+              >
+                ¡Elegir ganador!
+              </button>
+            </div>
+
+            <div id="roulette-card" class="card roulette-card" hidden>
+              <div class="roulette-badge" id="roulette-status">
+                SORTEANDO...
+              </div>
+              <div class="roulette-avatar" id="roulette-avatar">@</div>
+              <div class="roulette-user" id="roulette-user">@usuario</div>
+              <p class="roulette-comment" id="roulette-comment">
+                Preparando sorteo...
+              </p>
+            </div>
+
+            <div id="winners-container" class="stack" hidden></div>
+
+            <div id="result-actions" class="stack" hidden>
+              <button
+                id="btn-draw-alternate"
+                type="button"
+                class="btn btn-secondary btn-full"
+              >
+                Sortear suplente
+              </button>
+              <div class="grid-2">
+                <button id="btn-copy" type="button" class="btn btn-outline">
+                  Copiar resultado
+                </button>
+                <button
+                  id="btn-back-config"
+                  type="button"
+                  class="btn btn-outline"
+                >
+                  Editar reglas
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
